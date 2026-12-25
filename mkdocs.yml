@@ -21,6 +21,10 @@ extra_css:
 extra_javascript:
   - javascripts/analytics.js
 
+# gh-deploy builds the working folder, so gitignored files need excluding here too
+exclude_docs: |
+  /superpowers/
+
 nav:
   - Home: index.md
   - Installation: installation.md
