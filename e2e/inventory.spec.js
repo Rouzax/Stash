@@ -19,9 +19,13 @@ function card(page) {
   return page.locator('.card', { has: page.locator('.item-name', { hasText: ITEM }) });
 }
 
+// The count updates before the server has saved it, and closing or reloading the
+// page can cancel a save in flight, so wait for the response as well.
 async function takeOne(page, expectedCount) {
+  const saved = page.waitForResponse(r => r.url().endsWith('/adjust') && r.ok());
   await card(page).locator('.btn-take').first().click();
   await expect(card(page).locator('.item-count')).toHaveText(expectedCount);
+  await saved;
 }
 
 test('Empty stash shows the empty state and a calm rush meter', async ({ page }) => {
@@ -45,12 +49,12 @@ test('Add an item', async ({ page }) => {
 test('Taking fills the rush meter and is saved on the server', async ({ page }) => {
   await login(page);
   await takeOne(page, '2');
-  await expect(page.locator('.rush-label')).not.toContainText(/\b0%/);
+  await expect(page.locator('.rush-label')).not.toContainText(/(?<!\d)0%/);
 
   await page.reload();
   await page.waitForSelector('.header');
   await expect(card(page).locator('.item-count')).toHaveText('2');
-  await expect(page.locator('.rush-label')).not.toContainText(/\b0%/);
+  await expect(page.locator('.rush-label')).not.toContainText(/(?<!\d)0%/);
 });
 
 test('Reaching the threshold shows the LOW badge', async ({ page }) => {
