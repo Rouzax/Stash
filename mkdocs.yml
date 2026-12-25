@@ -18,6 +18,9 @@ theme:
 extra_css:
   - stylesheets/synthwave.css
 
+extra_javascript:
+  - javascripts/analytics.js
+
 nav:
   - Home: index.md
   - Installation: installation.md
